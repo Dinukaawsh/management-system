@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { useAuth } from "../contexts/AuthContext";
 
 interface RegisterFormProps {
   onSwitchToLogin: () => void;
 }
 
 export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
+  const { register } = useAuth();
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -39,24 +41,19 @@ export default function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
     }
 
     try {
-      // TODO: Implement actual registration API call
-      const response = await fetch("http://localhost:3001/api/auth/register", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
-      });
+      const { confirmPassword, ...registrationData } = formData;
 
-      if (!response.ok) {
-        throw new Error("Registration failed");
+      const success = await register(registrationData);
+
+      if (success) {
+        console.log("Registration successful!");
+        alert("Registration successful! Redirecting to dashboard...");
+        // TODO: Redirect to dashboard instead of switching to login
+      } else {
+        setError("Registration failed. Please try again.");
       }
-
-      const data = await response.json();
-      console.log("Registration successful:", data);
-      // TODO: Handle successful registration (redirect to login, etc.)
     } catch (err) {
-      setError("Registration failed. Please try again.");
+      setError("Network error. Please try again.");
       console.error("Registration error:", err);
     } finally {
       setLoading(false);

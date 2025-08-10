@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useAuth } from "../contexts/AuthContext";
 
 interface LoginFormProps {
   onSwitchToRegister: () => void;
 }
 
 export default function LoginForm({ onSwitchToRegister }: LoginFormProps) {
+  const { login } = useAuth();
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -21,24 +23,17 @@ export default function LoginForm({ onSwitchToRegister }: LoginFormProps) {
     setError("");
 
     try {
-      // TODO: Implement actual login API call
-      const response = await fetch("http://localhost:3001/api/auth/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
-      });
+      const success = await login(formData.email, formData.password);
 
-      if (!response.ok) {
-        throw new Error("Login failed");
+      if (success) {
+        console.log("Login successful!");
+        // TODO: Redirect to dashboard
+        alert("Login successful! Redirecting to dashboard...");
+      } else {
+        setError("Invalid email or password");
       }
-
-      const data = await response.json();
-      console.log("Login successful:", data);
-      // TODO: Handle successful login (store token, redirect, etc.)
     } catch (err) {
-      setError("Invalid email or password");
+      setError("Network error. Please try again.");
       console.error("Login error:", err);
     } finally {
       setLoading(false);

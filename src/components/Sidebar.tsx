@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAuth } from "../contexts/AuthContext";
 
 interface SidebarProps {
   isOpen: boolean;
@@ -11,15 +12,24 @@ interface SidebarProps {
 
 export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
   const pathname = usePathname();
+  const { user, logout } = useAuth();
 
   const navigationItems = [
     { name: "Dashboard", href: "/", icon: "🏠" },
     { name: "Products", href: "/products", icon: "📦" },
     { name: "Orders", href: "/orders", icon: "📋" },
     { name: "Payments", href: "/payments", icon: "💳" },
-    { name: "Users", href: "/users", icon: "👥" },
-    { name: "Analytics", href: "/analytics", icon: "📊" },
-    { name: "Settings", href: "/settings", icon: "⚙️" },
+    // Admin and Supplier only
+    ...(user?.role === "ADMIN" || user?.role === "SUPPLIER"
+      ? [{ name: "Users", href: "/users", icon: "👥" }]
+      : []),
+    // Admin only
+    ...(user?.role === "ADMIN"
+      ? [
+          { name: "Analytics", href: "/analytics", icon: "📊" },
+          { name: "Settings", href: "/settings", icon: "⚙️" },
+        ]
+      : []),
   ];
 
   const isActive = (href: string) => pathname === href;
@@ -80,20 +90,34 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
 
         {/* User section */}
         <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-200">
-          <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-sm font-medium">
-              U
+          {user ? (
+            <div className="space-y-3">
+              <div className="flex items-center space-x-3">
+                <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-sm font-medium">
+                  {user.firstName.charAt(0).toUpperCase()}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-gray-900 truncate">
+                    {user.firstName} {user.lastName}
+                  </p>
+                  <p className="text-xs text-gray-500 truncate">{user.email}</p>
+                  <p className="text-xs text-blue-600 font-medium capitalize">
+                    {user.role.toLowerCase()}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={logout}
+                className="w-full px-3 py-2 text-sm text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors"
+              >
+                🚪 Sign Out
+              </button>
             </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-gray-900 truncate">
-                User Name
-              </p>
-              <p className="text-xs text-gray-500 truncate">user@example.com</p>
+          ) : (
+            <div className="text-center text-gray-500 text-sm">
+              Not signed in
             </div>
-            <button className="p-1 rounded-md hover:bg-gray-100 text-gray-400 hover:text-gray-600">
-              ⚙️
-            </button>
-          </div>
+          )}
         </div>
       </div>
     </>
